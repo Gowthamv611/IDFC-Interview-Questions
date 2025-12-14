@@ -1,0 +1,80 @@
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Scanner;
+
+public class BillingSystem {
+    public static void main(String[] args) {
+        Scanner scanner = new Scanner(System.in);
+        List<Product> items = new ArrayList<>();
+        // MapM<Item, Integer> currentBillItems= new HashMap<>();
+        String addMore = "yes";
+
+        System.out.println("Welcome to the Billing System!");
+
+        while (addMore.equalsIgnoreCase("yes")) {
+            System.out.print("Enter item name: ");
+            String name = scanner.nextLine();
+            System.out.print("Enter price per unit: $");
+            double price = Double.parseDouble(scanner.nextLine());
+            System.out.print("Enter quantity: ");
+            int quantity = Integer.parseInt(scanner.nextLine());
+
+            items.add(new Product(name, price, quantity));
+
+            System.out.print("Add more items? (yes/no): ");
+            addMore = scanner.nextLine();
+        }
+
+        printBill(items);
+        scanner.close();
+    }
+
+public static void printBill(List<Product> items) {
+        double grandTotal = 0;
+
+        System.out.println("\n\n----------------- INVOICE -----------------");
+        System.out.printf("%-20s %-10s %-10s %-10s\n", "ITEM", "PRICE", "QTY", "TOTAL");
+        System.out.println("-------------------------------------------");
+
+        for (Product item : items) {
+            System.out.printf("%-20s %-10.2f %-10d %-10.2f\n",
+                    item.getName(), item.getPrice(), item.getQuantity(), item.getTotalPerItem());
+            grandTotal += item.getTotalPerItem();
+        }
+
+        System.out.println("-------------------------------------------");
+        System.out.printf("%-42s %-10.2f\n", "GRAND TOTAL:", grandTotal);
+        System.out.println("----------------- THANK YOU -----------------");
+    }
+}
+
+
+ class Product {
+    private String name;
+    private double price;
+    private int quantity;
+    private double totalPerItem;
+
+    public Product(String name, double price, int quantity) {
+        this.name = name;
+        this.price = price;
+        this.quantity = quantity;
+        this.totalPerItem = price * quantity;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public double getPrice() {
+        return price;
+    }
+
+    public int getQuantity() {
+        return quantity;
+    }
+
+    public double getTotalPerItem() {
+        return totalPerItem;
+    }
+}
