@@ -1,0 +1,141 @@
+//Billing and Update Inventory
+
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Scanner;
+
+public class BillingSystem {
+    public static void main(String[] args) {
+        Inventory inventory = new Inventory();
+        Scanner scanner = new Scanner(System.in);
+        Map<Item, Integer> currentBillItems = new HashMap<>();
+        double totalBillAmount = 0.0;
+
+        System.out.println("Welcome to the Simple Billing System!");
+
+        while (true) {
+            inventory.displayInventory();
+            System.out.println("\nEnter item ID to purchase (or type 'bill' to finish, 'exit' to quit):");
+            String input = scanner.nextLine().trim().toUpperCase();
+
+            if (input.equals("EXIT")) {
+                System.out.println("Exiting application.");
+                return;
+            }
+
+            if (input.equals("BILL")) {
+                break;
+            }
+
+            System.out.println("Enter quantity for " + input + ":");
+            int quantity;
+            try {
+                quantity = Integer.parseInt(scanner.nextLine().trim());
+                if (quantity <= 0) {
+                    System.out.println("Quantity must be positive.");
+                    continue;
+                }
+            } catch (NumberFormatException e) {
+                System.out.println("Invalid quantity entered. Please enter a number.");
+                continue;
+            }
+            
+            double purchaseCost = inventory.processPurchase(input, quantity);
+            
+            if (purchaseCost >= 0) {
+                Item purchasedItem = inventory.stock.get(input);
+                currentBillItems.put(purchasedItem, currentBillItems.getOrDefault(purchasedItem, 0) + quantity);
+                totalBillAmount += purchaseCost;
+                System.out.printf("Added to bill. Current total: $%.2f%n", totalBillAmount);
+            }
+        }
+
+        System.out.println("\n\n=============== FINAL INVOICE ===============");
+        System.out.printf("%-15s %-10s %-10s %-10s%n", "Item Name", "Qty", "Price", "Total");
+        System.out.println("---------------------------------------------");
+
+        for (Map.Entry<Item, Integer> entry : currentBillItems.entrySet()) {
+            Item item = entry.getKey();
+            int qty = entry.getValue();
+            double itemTotal = item.getPrice() * qty;
+            System.out.printf("%-15s %-10d $%-9.2f $%-9.2f%n", 
+                              item.getName(), qty, item.getPrice(), itemTotal);
+        }
+        System.out.println("---------------------------------------------");
+        System.out.printf("%-35s $%-9.2f%n", "GRAND TOTAL:", totalBillAmount);
+        System.out.println("Thank you for shopping with us!");
+        System.out.println("=============================================");
+
+        scanner.close();
+    }
+}
+
+class Item {
+    private final String name;
+    private final double price;
+    private int quantityInStock;
+
+    public Item(String name, double price, int quantityInStock) {
+        this.name = name;
+        this.price = price;
+        this.quantityInStock = quantityInStock;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public double getPrice() {
+        return price;
+    }
+
+    public int getQuantityInStock() {
+        return quantityInStock;
+    }
+
+    public void setQuantityInStock(int quantityInStock) {
+        this.quantityInStock = quantityInStock;
+    }
+}
+
+class Inventory {
+    public final Map<String, Item> stock = new HashMap<>();
+
+    public Inventory() {
+        stock.put("A1", new Item("Apple", 3, 50));
+        stock.put("B2", new Item("Banana", 1, 100));
+        stock.put("C3", new Item("Milk", 5, 20));
+        stock.put("D4", new Item("Bread", 2, 30));
+    }
+
+    public void displayInventory() {
+        System.out.println("\n--- Current Inventory ---");
+        System.out.printf("%-10s %-15s %-10s %-10s%n", "ID", "Name", "Price", "Stock");
+        for (Map.Entry<String, Item> entry : stock.entrySet()) {
+            Item item = entry.getValue();
+            System.out.printf("%-10s %-15s $%-9.2f %-10d%n", 
+                              entry.getKey(), item.getName(), item.getPrice(), item.getQuantityInStock());
+        }
+        System.out.println("-------------------------");
+    }
+    public double processPurchase(String productId, int quantity) {
+        Item item = stock.get(productId);
+
+        if (item == null) {
+            System.out.println("Error: Product ID " + productId + " not found.");
+            return -1;
+        }
+
+        if (item.getQuantityInStock() >= quantity) {
+            item.setQuantityInStock(item.getQuantityInStock() - quantity);
+            System.out.println("Inventory updated for " + item.getName());
+            
+            return item.getPrice() * quantity;
+        } else {
+            System.out.println("Error: Insufficient stock for " + item.getName() + 
+                               ". Current stock: " + item.getQuantityInStock());
+            return -1;
+        }
+    }
+}
+
